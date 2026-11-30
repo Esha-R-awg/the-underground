@@ -4,15 +4,20 @@
  * Audio only starts after the player clicks "Enter" (browsers require a gesture).
  */
 
+import { buildMusicBus, scheduleBar, BAR_SECONDS } from './music';
+
 type AudioCtor = typeof AudioContext;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = false;
-let ambientOn = false;
+let musicOn = false;
+let musicTimer = 0;
 let noiseBuf: AudioBuffer | null = null;
 
 const MASTER_VOLUME = 0.32;
+/** How loud the background music is next to the sound effects (0 to 1). */
+const MUSIC_VOLUME = 0.75;
 
 function getCtor(): AudioCtor | null {
   const w = window as unknown as { AudioContext?: AudioCtor; webkitAudioContext?: AudioCtor };
@@ -74,54 +79,34 @@ function tone(freq: number, type: OscillatorType, t: number, peak: number, attac
   o.stop(t + attack + decay + 0.05);
 }
 
-/** Low drone and wind that loops quietly under the whole game. */
+/**
+ * Background music: a slow haunted music-box lullaby (see music.ts).
+ * The bars are scheduled a few seconds ahead of the clock, and the timer
+ * keeps topping the schedule up so the loop never runs dry.
+ */
 export function startAmbient(): void {
-  if (!ctx || !master || ambientOn) return;
-  ambientOn = true;
+  if (!ctx || !master || musicOn) return;
+  musicOn = true;
   const c = ctx;
-  const out = c.createGain();
-  out.gain.value = 0.0001;
-  out.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 3);
-  out.connect(master);
+  const bus = buildMusicBus(c, master, MUSIC_VOLUME);
+  let nextBar = c.currentTime + 0.4;
+  let barNo = 0;
+  const pump = () => {
+    // If the tab was throttled and we fell behind, restart from "now" instead of playing a burst.
+    if (nextBar < c.currentTime - 0.1) nextBar = c.currentTime + 0.1;
+    while (nextBar < c.currentTime + 6) {
+      scheduleBar(c, bus, nextBar, barNo);
+      nextBar += BAR_SECONDS;
+      barNo++;
+    }
+  };
+  pump();
+  musicTimer = window.setInterval(pump, 1000);
+}
 
-  const lp = c.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 420;
-  lp.connect(out);
-
-  for (const [f, type] of [[55, 'sine'], [82.6, 'triangle'], [110.5, 'sine']] as const) {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = type;
-    o.frequency.value = f;
-    g.gain.value = 0.16;
-    const lfo = c.createOscillator();
-    const lfoGain = c.createGain();
-    lfo.frequency.value = 0.07 + Math.random() * 0.08;
-    lfoGain.gain.value = 0.06;
-    lfo.connect(lfoGain).connect(g.gain);
-    lfo.start();
-    o.connect(g).connect(lp);
-    o.start();
-  }
-
-  const wind = c.createBufferSource();
-  wind.buffer = noise(c);
-  wind.loop = true;
-  const bp = c.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 520;
-  bp.Q.value = 0.7;
-  const wg = c.createGain();
-  wg.gain.value = 0.05;
-  const wl = c.createOscillator();
-  const wlg = c.createGain();
-  wl.frequency.value = 0.09;
-  wlg.gain.value = 260;
-  wl.connect(wlg).connect(bp.frequency);
-  wl.start();
-  wind.connect(bp).connect(wg).connect(out);
-  wind.start();
+export function stopAmbient(): void {
+  if (musicTimer) window.clearInterval(musicTimer);
+  musicTimer = 0;
 }
 
 export function click(): void {
