@@ -74,6 +74,7 @@ export function VillageCanvas({ world, selectedId, onSelectCharacter }: Props) {
   const shake = useRef<ShakeState | null>(null);
   const dayAmount = useRef(1);
   const frameCount = useRef(0);
+  const screenShake = useRef(0);
 
   // Keep canvas sized to its container, and sharp on high-DPI screens
   useEffect(() => {
@@ -95,10 +96,28 @@ export function VillageCanvas({ world, selectedId, onSelectCharacter }: Props) {
   // Track the latest props for the animation loop and detect new events
   useEffect(() => {
     worldRef.current = world;
-    const fresh = diffEffects(prevWorld.current, world);
+    const prev = prevWorld.current;
+    const fresh = diffEffects(prev, world);
+    let dramatic = false;
     for (const fx of fresh) {
       effects.current.push(fx);
-      if (fx.kind === 'bell_echo') shake.current = { frame: 0, duration: 30 };
+      if (fx.kind === 'bell_echo') {
+        shake.current = { frame: 0, duration: 30 };
+        dramatic = true;
+      }
+      if (fx.kind === 'stranger_fade') dramatic = true;
+    }
+    if (prev && world.blackoutActive && !prev.blackoutActive) dramatic = true;
+    if (dramatic && !prefersReducedMotion()) {
+      screenShake.current = 16;
+      // A short glitch (colour-split flicker) on the whole village, done with a CSS class
+      const el = wrapRef.current;
+      if (el) {
+        el.classList.remove('glitch-fx');
+        void el.offsetWidth;
+        el.classList.add('glitch-fx');
+        window.setTimeout(() => el.classList.remove('glitch-fx'), 520);
+      }
     }
     prevWorld.current = world;
   }, [world]);
@@ -182,6 +201,11 @@ export function VillageCanvas({ world, selectedId, onSelectCharacter }: Props) {
       // ── Draw ──
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
       ctx.clearRect(0, 0, size.w, size.h);
+      if (screenShake.current > 0 && !reduced) {
+        const amp = screenShake.current * 0.35;
+        ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+        screenShake.current--;
+      }
 
       if (day < 0.99) ctx.drawImage(L.night, 0, 0, size.w, size.h);
       if (day > 0.01) {

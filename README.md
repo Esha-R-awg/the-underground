@@ -2,7 +2,7 @@
 
 <img src="docs/assets/banner.svg" alt="The Underground: a village of whispers" width="100%">
 
-### A haunted village where news spreads like gossip
+### A haunting game where news spreads like gossip
 
 [![Kiroween 2026](https://img.shields.io/badge/Kiroween-2026-f0b050?style=for-the-badge)](https://kiroween.devpost.com)
 [![Category](https://img.shields.io/badge/Category-Costume%20Contest-8e7fc4?style=for-the-badge)](https://kiroween.devpost.com)
@@ -12,12 +12,14 @@
 ![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61dafb)
 ![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-2b2246)
-![Tests](https://img.shields.io/badge/tests-63%20passing-7ec87e)
+![Tests](https://img.shields.io/badge/tests-78%20passing-7ec87e)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ## 👻 [**Enter the village → the-underground-web-smoky.vercel.app**](https://the-underground-web-smoky.vercel.app)
 
 <!-- Demo video: add your YouTube link here, for example: ### 🎬 [Watch the 3-minute demo](https://youtu.be/...) -->
+
+<img src="docs/assets/screenshot-title.jpg" alt="The Underground title screen" width="100%">
 
 </div>
 
@@ -25,25 +27,54 @@
 
 ## What is this?
 
-Six villagers wander a haunted village on daily routines. Press a button and something
-strange happens: the church bell vanishes, the lights go out, a hooded stranger appears.
-The villagers who see it become witnesses. Everyone else only hears about it, one
+You are a ghost haunting a village, egged on by a small ghost guide called Wisp. Six villagers follow their
+daily routines. You can vanish the church bell, snuff every light, or send a hooded stranger into
+the square. The villagers who see it become witnesses. Everyone else only hears about it, one
 whispered retelling at a time, and **every retelling makes the story a little less certain.**
 
-Click any villager to read their mood, their memories (who told them, and how sure they
-are) and who they trust. It is a small, playful way to *watch* how a rumour travels.
+Your goal each night: make the right rumour travel the right way before dawn. Choose *when* to
+strike, because the villagers are never in the same place twice.
 
 <p align="center">
-  <img src="docs/assets/screenshot-village.jpg" alt="The village at night with news spreading between villagers" width="100%">
+  <img src="docs/assets/screenshot-play.jpg" alt="Night one: the bell rumour spreading between villagers" width="100%">
 </p>
 
-## Try it in 30 seconds
+## How to play
 
-1. Open the **[live demo](https://the-underground-web-smoky.vercel.app)**.
-2. Press **🔔 Missing Bell**.
-3. Watch the **gold pulse** (just witnessed it) and the **blue pulse** (just heard a rumour).
-4. Click **Mara** (or anyone) and open their memories. See how confident they are.
-5. Try **Pause / Step / 2× / Reset**, or add `?seed=7` to the address for a different village.
+1. Open the **[live game](https://the-underground-web-smoky.vercel.app)** and press **Enter the village**.
+2. Read the night's goal, then press **Begin the haunting**.
+3. Spend your limited haunts with the buttons (or keys **1**, **2**, **3**):
+   **Blackout** (everyone sees it), **Vanish the Bell** (only whoever is in the church) and
+   **Hooded Stranger** (only whoever is in the square).
+4. Watch the speech bubbles and the **rumour trail** on the right to see who told whom, and how sure
+   they are now. Click any villager for their mood, memories and relationships.
+5. **Pause** and **Step** let you line up your scares one tick at a time. Finish faster for more stars.
+
+| Night | Title | Goal |
+| --- | --- | --- |
+| 1 | The Vanishing Bell | Make 4 villagers know the church bell has vanished |
+| 2 | Double Fright | Badly frighten 2 villagers at the same time |
+| 3 | Chinese Whispers | Get a villager to hear the bell rumour fourth-hand |
+| 4 | The Stranger's Secret | Make all 6 villagers know about the hooded stranger |
+| 5 | The Total Haunting | Make all 6 villagers know the bell AND the stranger |
+
+There is also **free play** with unlimited haunts, and `?seed=7` on the address gives you a
+different village there. Every night is winnable: the missions are checked by an automated test.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshot-blackout.jpg" alt="Blackout: only the lanterns still glow"></td>
+    <td width="50%"><img src="docs/assets/screenshot-result.jpg" alt="Night complete with three stars"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Blackout: lights out, villagers gasp</sub></td>
+    <td align="center"><sub>Three stars for a fast, tidy haunting</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/assets/screenshot-mobile.jpg" alt="The game on a phone" width="320">
+</p>
 
 ## How a rumour spreads
 
@@ -62,23 +93,19 @@ are) and who they trust. It is a small, playful way to *watch* how a rumour trav
 - **Seeded.** All randomness comes from a seeded generator, so the same seed always
   produces the same village history.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/assets/screenshot-blackout.jpg" alt="Blackout: only the lanterns still glow"></td>
-    <td width="50%"><img src="docs/assets/screenshot-mobile.jpg" alt="The village on a phone"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Blackout: only the lanterns still glow</sub></td>
-    <td align="center"><sub>Works on a phone too</sub></td>
-  </tr>
-</table>
+## A game on top of a Kiro-built engine
+
+The simulation engine (`packages/engine`) was built in Kiro and is unchanged by the game. The
+game layer in `apps/web/src/game` only *reads* the world: missions, scoring, the ghost guide and
+the sound. Sound is synthesised in the browser with the Web Audio API, so there are no audio
+files and nothing to license.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     E["packages/engine<br/>routines · events · gossip<br/>(pure TypeScript, seeded)"]
-    W["apps/web<br/>React + Canvas 2D village"]
+    W["apps/web<br/>React + Canvas 2D<br/>game layer: missions, ghost, sound"]
     M["apps/mcp-server<br/>5 tools over stdio"]
     T["Vitest + fast-check<br/>unit + property tests"]
     E --> W
@@ -87,17 +114,14 @@ flowchart LR
     M -. used by .-> K(("Kiro and other<br/>AI clients"))
 ```
 
-The engine is the single source of truth. The web app and the MCP server both import it,
-so there is exactly one set of rules.
-
 ## Run it locally
 
 Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev        # builds the engine, then starts the village at http://localhost:5173
-npm test           # engine + MCP server tests (63)
+npm run dev        # builds the engine, then starts the game at http://localhost:5173
+npm test           # engine + MCP server + game tests (78)
 npm run build      # builds everything (this is also the deploy build)
 ```
 
@@ -113,7 +137,7 @@ npm run build      # builds everything (this is also the deploy build)
 | `advance_time` | Run some ticks and return the whispers they produced |
 | `get_world_summary` | A short story of the village right now |
 
-It runs its own engine instance, so it is not linked to the browser view.
+It runs its own engine instance, so it is not linked to the browser game.
 
 ```bash
 npm run build
@@ -161,6 +185,8 @@ If Kiro runs on Windows but the dependencies were installed inside WSL, launch t
   and everyone is always somewhere valid.
 - **Routines:** every event has a witness at day and night start times, and news reaches
   several villagers on average.
+- **Game:** every night is impossible to win by doing nothing, winnable within its limits, and
+  can earn three stars.
 - **MCP server:** all five tools, including invalid input.
 
 ## Deploying
@@ -172,8 +198,8 @@ output directory `apps/web/dist` (`vercel.json` already contains these).
 
 The project was planned and built in Kiro: steering docs and specs in [`.kiro/`](.kiro), the
 engine and its tests, the first version of the web app, and the MCP server. Kiro's credits ran
-out before the final polish, so the remaining work (daily routines, the redesigned village
-canvas, controls, this README and the deployment config) was finished outside Kiro. Everything
+out before the final polish, so the remaining work (daily routines, the game layer, the redesigned
+village canvas, sound, this README and the deployment config) was finished outside Kiro. Everything
 done outside Kiro is listed in [`docs/manual-changes.md`](docs/manual-changes.md), and Kiro's own
 account of its work is in [`docs/kiro-log.md`](docs/kiro-log.md).
 

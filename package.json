@@ -2,9 +2,13 @@
   "name": "the-underground",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run build -w packages/engine && npm run dev -w apps/web",
+    "pretest": "npm run build -w packages/engine",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
   }

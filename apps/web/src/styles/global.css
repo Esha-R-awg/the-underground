@@ -141,11 +141,15 @@ button { font-family: inherit; }
 .feed-line:last-child { background: rgba(196, 179, 234, 0.07); }
 
 /* ── Character panel ── */
-.character-panel {
+.side {
   grid-area: panel;
   background: var(--color-bg-panel);
   border-left: 1px solid var(--color-border);
   overflow-y: auto;
+  min-height: 0;
+}
+
+.character-panel {
   padding: 18px 16px;
   display: flex;
   flex-direction: column;
@@ -353,5 +357,5 @@ button:focus-visible {
       "panel";
   }
   .toolbar-right { margin-left: 0; }
-  .character-panel { border-left: none; border-top: 1px solid var(--color-border); }
+  .side { border-left: none; border-top: 1px solid var(--color-border); }
 }

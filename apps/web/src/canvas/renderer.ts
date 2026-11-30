@@ -26,9 +26,9 @@ export function makeView(w: number, h: number, dpr: number): View {
 // ── Layout ────────────────────────────────────────────────────────────────────
 
 const LOCATION_FRACTIONS: Record<LocationId, { x: number; y: number }> = {
-  inn:       { x: 0.16, y: 0.30 },
-  church:    { x: 0.50, y: 0.20 },
-  mill:      { x: 0.84, y: 0.30 },
+  inn:       { x: 0.16, y: 0.37 },
+  church:    { x: 0.50, y: 0.22 },
+  mill:      { x: 0.84, y: 0.37 },
   graveyard: { x: 0.16, y: 0.74 },
   square:    { x: 0.50, y: 0.54 },
   well:      { x: 0.84, y: 0.74 },
@@ -841,12 +841,14 @@ export function drawCharacters(
 // ── Effects ───────────────────────────────────────────────────────────────────
 
 export interface Effect {
-  kind: 'bell_echo' | 'stranger_fade' | 'ping';
+  kind: 'bell_echo' | 'stranger_fade' | 'ping' | 'bubble';
   frame: number;
   duration: number;
   targetId?: string;
   colour?: string;
   emoji?: string;
+  text?: string;
+  lane?: number;
 }
 
 export interface ShakeState {
@@ -870,13 +872,29 @@ const EVENT_EMOJI: Record<string, string> = {
   evt_stranger_arrives: '🧥',
 };
 
+const WITNESS_LINE: Record<string, string> = {
+  evt_missing_bell: 'The bell!?',
+  evt_blackout: 'Who snuffed the lights?!',
+  evt_stranger_arrives: 'Who goes there?',
+};
+
+const TELL_LINE: Record<string, string> = {
+  evt_missing_bell: 'Psst... the bell has vanished!',
+  evt_blackout: 'It all went dark!',
+  evt_stranger_arrives: 'A hooded stranger came by...',
+};
+
+let bubbleLane = 0;
+
 /**
  * Compare two world snapshots and describe what newly happened, so the canvas
- * can show who just witnessed or heard about an event.
+ * can show who just witnessed or heard about an event, and who is whispering.
  */
 export function diffEffects(prev: World | null, next: World): Effect[] {
   if (!prev) return [];
   const effects: Effect[] = [];
+  let witnessBubbles = 0;
+  const tellers = new Set<string>();
   for (const c of next.characters) {
     const before = prev.characters.find((x) => x.id === c.id);
     if (!before) continue;
@@ -892,6 +910,26 @@ export function diffEffects(prev: World | null, next: World): Effect[] {
         colour: witnessed ? '#f2c46d' : '#8ec8ff',
         ...(emoji ? { emoji } : {}),
       });
+      if (witnessed) {
+        const line = WITNESS_LINE[m.eventId];
+        if (line && witnessBubbles < 2) {
+          witnessBubbles++;
+          effects.push({
+            kind: 'bubble', frame: 0, duration: 130, targetId: c.id, colour: '#f2c46d',
+            text: line, lane: bubbleLane++ % 3,
+          });
+        }
+      } else {
+        const key = `${m.heardFrom}:${m.eventId}`;
+        const line = TELL_LINE[m.eventId];
+        if (line && !tellers.has(key)) {
+          tellers.add(key);
+          effects.push({
+            kind: 'bubble', frame: 0, duration: 150, targetId: m.heardFrom, colour: '#8ec8ff',
+            text: line, lane: bubbleLane++ % 3,
+          });
+        }
+      }
     }
   }
   const everKnew = (w: World, id: string) =>
@@ -912,9 +950,17 @@ export function drawEffects(
   positions: Record<string, { x: number; y: number }>,
   reducedMotion: boolean,
 ): void {
-  if (reducedMotion) return;
   for (const fx of effects) {
+    if (reducedMotion && fx.kind !== 'bubble') continue;
     const t = fx.frame / fx.duration;
+
+    if (fx.kind === 'bubble' && fx.targetId && fx.text) {
+      const p = positions[fx.targetId];
+      if (!p) continue;
+      const alpha = fx.frame < 12 ? fx.frame / 12 : fx.frame > fx.duration - 25 ? (fx.duration - fx.frame) / 25 : 1;
+      const rise = reducedMotion ? 0 : Math.min(fx.frame, 40) * 0.25 * view.s;
+      drawBubble(ctx, view, p.x, p.y, fx.text, fx.colour ?? '#8ec8ff', alpha, fx.lane ?? 0, rise);
+    }
 
     if (fx.kind === 'bell_echo') {
       const { x, y } = locPos(view, 'church');
@@ -966,6 +1012,46 @@ export function drawEffects(
       ctx.restore();
     }
   }
+}
+
+function drawBubble(
+  ctx: CanvasRenderingContext2D,
+  view: View,
+  px: number, py: number,
+  text: string,
+  colour: string,
+  alpha: number,
+  lane: number,
+  rise: number,
+): void {
+  const s = view.s;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.font = `${12 * s}px Georgia, serif`;
+  const w = ctx.measureText(text).width + 20 * s;
+  const h = 24 * s;
+  const x = Math.max(6, Math.min(view.w - w - 6, px - w / 2));
+  const y = py - TOKEN_RADIUS * s - 34 * s - lane * (h + 6 * s) - rise;
+  ctx.fillStyle = 'rgba(24,17,44,0.95)';
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 1.5 * s;
+  roundRect(ctx, x, y, w, h, 10 * s);
+  ctx.fill();
+  ctx.stroke();
+  const tx = Math.max(x + 10 * s, Math.min(x + w - 10 * s, px));
+  ctx.beginPath();
+  ctx.moveTo(tx - 5 * s, y + h - 0.5);
+  ctx.lineTo(tx + 5 * s, y + h - 0.5);
+  ctx.lineTo(tx, y + h + 7 * s);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(24,17,44,0.95)';
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f2ecff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
+  ctx.restore();
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
