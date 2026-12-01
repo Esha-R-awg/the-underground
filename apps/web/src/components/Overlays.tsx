@@ -1,6 +1,7 @@
 import { StarIcon, CandleIcon } from './Icons';
 import type { Mission } from '../game/missions';
 import type { GameResult } from '../game/useGame';
+import { EPILOGUE } from '../game/story';
 
 interface BriefingProps {
   mission: Mission;
@@ -43,12 +44,12 @@ interface ResultProps {
   result: GameResult;
   isLast: boolean;
   onNext: () => void;
+  onEpilogue: () => void;
   onRetry: () => void;
   onSandbox: () => void;
-  onTitle: () => void;
 }
 
-export function ResultCard({ mission, result, isLast, onNext, onRetry, onSandbox, onTitle }: ResultProps) {
+export function ResultCard({ mission, result, isLast, onNext, onEpilogue, onRetry, onSandbox }: ResultProps) {
   return (
     <div className="overlay">
       <div className={`card result ${result.won ? 'won' : 'lost'}`}>
@@ -66,6 +67,7 @@ export function ResultCard({ mission, result, isLast, onNext, onRetry, onSandbox
             ? `Done in ${result.ticksUsed} ticks using ${result.eventsUsed} of ${mission.eventLimit} haunts.`
             : `You ran out of time at tick ${result.ticksUsed}. The goal was: ${mission.goal}`}
         </p>
+        {result.won && <p className="card-beat">{mission.beat}</p>}
         <div className="card-actions">
           {result.won && !isLast && (
             <button className="enter-btn small" onClick={onNext} autoFocus>
@@ -73,8 +75,8 @@ export function ResultCard({ mission, result, isLast, onNext, onRetry, onSandbox
             </button>
           )}
           {result.won && isLast && (
-            <button className="enter-btn small" onClick={onTitle} autoFocus>
-              The village will never sleep again
+            <button className="enter-btn small" onClick={onEpilogue} autoFocus>
+              Hear the last whisper
             </button>
           )}
           {!result.won && (
@@ -89,6 +91,35 @@ export function ResultCard({ mission, result, isLast, onNext, onRetry, onSandbox
           )}
           <button className="link-btn" onClick={onSandbox}>
             Free play
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface EpilogueProps {
+  onClose: () => void;
+}
+
+/** The reveal at the end of Night 5: who Wisp really was. */
+export function Epilogue({ onClose }: EpilogueProps) {
+  return (
+    <div className="overlay epilogue-overlay">
+      <div className="card epilogue">
+        <div className="card-kicker">{EPILOGUE.kicker}</div>
+        <h2>{EPILOGUE.title}</h2>
+        {EPILOGUE.paragraphs.map((text, i) => (
+          <p key={i} className="card-story epilogue-line" style={{ animationDelay: `${0.4 + i * 1.1}s` }}>
+            {text}
+          </p>
+        ))}
+        <p className="epilogue-closing" style={{ animationDelay: `${0.4 + EPILOGUE.paragraphs.length * 1.1}s` }}>
+          {EPILOGUE.closing}
+        </p>
+        <div className="card-actions">
+          <button className="enter-btn small" onClick={onClose} autoFocus>
+            Back to the village
           </button>
         </div>
       </div>

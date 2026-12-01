@@ -62,6 +62,19 @@ engine edits are the villagers' daily routines and one corrected test, described
 - `vite.config.ts`: relative asset paths (`base: './'`). `vitest.config.ts` and a
   `test` script added so the game tests run.
 
+### Villager figures and story (added later)
+
+- `src/canvas/figures.ts` (new): each villager is drawn in code as a ghostly figure with their own
+  costume and prop. They sway, flicker and go grey as their mood drops. `renderer.ts` now calls it
+  instead of drawing a coloured circle; positions, hit-testing, labels and memory badges are adjusted
+  to match. `VillageCanvas.tsx` passes the clock and the reduced-motion setting.
+- `src/game/story.ts` (new): per-villager speech bubble lines, Wisp's extra remarks and the Night 5
+  reveal text. `story.test.ts` checks that every engine villager has every line and that lines fit.
+- `src/game/missions.ts`: each night gets a `beat` (shown on the result card) and a `wispWin` line.
+  Mission rules and goals are unchanged.
+- `Overlays.tsx`, `App.tsx`, `useGame.ts`, `game.css`: result card shows the beat; winning Night 5
+  opens an epilogue card. Speech bubbles are capped at two per tick so they do not pile up.
+
 ## MCP server (`apps/mcp-server`)
 
 - `src/tools/getWorldSummary.ts`: same mood label fix as the web app.
@@ -75,7 +88,7 @@ engine edits are the villagers' daily routines and one corrected test, described
 
 ## Verification at the time of these changes
 
-- `npm test`: 44 engine tests, 19 MCP server tests and 15 game tests passing.
+- `npm test`: 44 engine tests, 19 MCP server tests and 20 game tests (83) passing.
 - `npm run build`, the TypeScript check and `oxlint` (0 warnings, 0 errors) clean.
 - All five MCP tools were called over stdio and returned the expected results.
 - The game was played end to end in a headless browser (title, briefing, haunt,

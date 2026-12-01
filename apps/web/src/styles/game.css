@@ -358,3 +358,25 @@
 @media (prefers-reduced-motion: reduce) {
   .glitch::before, .glitch::after, .glitch-fx, .enter-btn, .ghost-body, .star-wrap, .card, .overlay { animation: none; }
 }
+
+/* ── Story beats and the epilogue ── */
+.card-beat {
+  margin: 10px 0 4px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--color-lantern);
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #d8cff2;
+  text-align: left;
+}
+.epilogue { max-width: 520px; text-align: center; }
+.epilogue h2 { font-size: 1.9rem; margin-bottom: 14px; }
+.epilogue-line, .epilogue-closing { opacity: 0; animation: epilogue-in 1.2s ease forwards; }
+.epilogue-line { margin: 10px 0; }
+.epilogue-closing { margin: 16px 0 6px; color: var(--color-lantern); letter-spacing: 0.08em; }
+.epilogue-overlay { background: rgba(6, 4, 18, 0.82); }
+@keyframes epilogue-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .epilogue-line, .epilogue-closing { animation: none; opacity: 1; }
+}

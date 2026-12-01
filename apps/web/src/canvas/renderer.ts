@@ -1,4 +1,6 @@
 import type { Character, LocationId, World } from '@the-underground/engine';
+import { drawFigure } from './figures';
+import { witnessLine, tellLine } from '../game/story';
 
 /**
  * Canvas renderer for The Underground.
@@ -65,8 +67,8 @@ const CHARACTER_ORDER = ['mara', 'father_edwin', 'tobias', 'wren', 'odalys', 'al
 const SPRITE_W = 120;
 const SPRITE_H = 96;
 const LABEL_OFFSET = 60; // units below the building centre
-const TOKEN_OFFSET = 86; // units below the building centre
-const TOKEN_GAP = 30;    // units between characters standing together
+const TOKEN_OFFSET = 92; // units below the building centre
+const TOKEN_GAP = 36;    // units between characters standing together
 const TOKEN_RADIUS = 11;
 
 // Palette for the drawn scenery
@@ -711,7 +713,7 @@ export function hitTest(
   my: number,
 ): string | null {
   let best: string | null = null;
-  let bestDist = (TOKEN_RADIUS + 6) * view.s;
+  let bestDist = (TOKEN_RADIUS + 12) * view.s;
   for (const c of characters) {
     const p = positions[c.id];
     if (!p) continue;
@@ -733,6 +735,8 @@ export function drawCharacters(
   trails: Record<string, TrailPoint[]>,
   selectedId: string | null,
   hoveredId: string | null,
+  time = 0,
+  reduced = false,
 ): void {
   const r = TOKEN_RADIUS * view.s;
 
@@ -762,20 +766,21 @@ export function drawCharacters(
     const isHovered = c.id === hoveredId;
 
     // Soft aura
-    const aura = ctx.createRadialGradient(p.x, p.y, r * 0.4, p.x, p.y, r * 2.4);
-    aura.addColorStop(0, colour + '55');
+    const aura = ctx.createRadialGradient(p.x, p.y, r * 0.4, p.x, p.y, r * 2.6);
+    aura.addColorStop(0, colour + '40');
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Mood ring
+    // Mood ring on the ground beneath the feet
+    const feetY = p.y + 1.6 * r;
     if (c.mood < -0.1) {
       ctx.strokeStyle = c.mood < -0.25 ? '#e07a7a' : '#d8b070';
       ctx.lineWidth = 2.5 * view.s;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + 3.5 * view.s, 0, Math.PI * 2);
+      ctx.ellipse(p.x, feetY, r * 1.45, r * 0.5, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -785,31 +790,29 @@ export function drawCharacters(
       ctx.lineWidth = 1.5 * view.s;
       ctx.setLineDash([4 * view.s, 3 * view.s]);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + 8 * view.s, 0, Math.PI * 2);
+      ctx.ellipse(p.x, feetY, r * 1.9, r * 0.7, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Token
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#0b0716';
-    ctx.lineWidth = 2 * view.s;
-    ctx.stroke();
-
-    // Initial
-    ctx.fillStyle = '#150f26';
-    ctx.font = `700 ${12 * view.s}px Georgia, serif`;
+    // The villager themselves
+    const trail = trails[c.id];
+    const moving = !!trail && trail.length > 0 && trail[0].age < 4;
+    drawFigure(ctx, c.id, p.x, p.y, r, {
+      colour,
+      mood: c.mood,
+      time,
+      reduced,
+      moving,
+      phase: CHARACTER_ORDER.indexOf(c.id) % 2,
+    });
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(c.name.charAt(0), p.x, p.y + 0.5);
 
     // Memory badge
     if (c.memories.length > 0) {
-      const bx = p.x + r * 0.95;
-      const by = p.y - r * 0.95;
+      const bx = p.x + r * 1.05;
+      const by = p.y - r * 1.5;
       ctx.fillStyle = '#f2c46d';
       ctx.beginPath();
       ctx.arc(bx, by, 6.5 * view.s, 0, Math.PI * 2);
@@ -828,7 +831,7 @@ export function drawCharacters(
       const label = c.name.split(' ').pop() ?? c.name;
       ctx.font = `${11 * view.s}px Georgia, serif`;
       const tw = ctx.measureText(label).width + 10 * view.s;
-      const ly = p.y + r + 11 * view.s;
+      const ly = p.y + 1.6 * r + 14 * view.s;
       ctx.fillStyle = 'rgba(10,7,22,0.7)';
       roundRect(ctx, p.x - tw / 2, ly - 8 * view.s, tw, 16 * view.s, 8 * view.s);
       ctx.fill();
@@ -894,6 +897,7 @@ export function diffEffects(prev: World | null, next: World): Effect[] {
   if (!prev) return [];
   const effects: Effect[] = [];
   let witnessBubbles = 0;
+  let bubbles = 0; // at most two speech bubbles per tick, so they never pile up
   const tellers = new Set<string>();
   for (const c of next.characters) {
     const before = prev.characters.find((x) => x.id === c.id);
@@ -911,9 +915,10 @@ export function diffEffects(prev: World | null, next: World): Effect[] {
         ...(emoji ? { emoji } : {}),
       });
       if (witnessed) {
-        const line = WITNESS_LINE[m.eventId];
-        if (line && witnessBubbles < 2) {
+        const line = witnessLine(c.id, m.eventId) ?? WITNESS_LINE[m.eventId];
+        if (line && witnessBubbles < 2 && bubbles < 2) {
           witnessBubbles++;
+          bubbles++;
           effects.push({
             kind: 'bubble', frame: 0, duration: 130, targetId: c.id, colour: '#f2c46d',
             text: line, lane: bubbleLane++ % 3,
@@ -921,9 +926,10 @@ export function diffEffects(prev: World | null, next: World): Effect[] {
         }
       } else {
         const key = `${m.heardFrom}:${m.eventId}`;
-        const line = TELL_LINE[m.eventId];
-        if (line && !tellers.has(key)) {
+        const line = tellLine(m.heardFrom, m.eventId) ?? TELL_LINE[m.eventId];
+        if (line && !tellers.has(key) && bubbles < 2) {
           tellers.add(key);
+          bubbles++;
           effects.push({
             kind: 'bubble', frame: 0, duration: 150, targetId: m.heardFrom, colour: '#8ec8ff',
             text: line, lane: bubbleLane++ % 3,

@@ -25,6 +25,10 @@ export interface Mission {
   night: number;
   title: string;
   story: string;
+  /** One line of story shown when the night is won. */
+  beat: string;
+  /** What Wisp says out loud when the night is won. */
+  wispWin: string;
   goal: string;
   /** Which event the rumour trail should show first. */
   focus: string;
@@ -68,7 +72,9 @@ export const MISSIONS: Mission[] = [
     id: 'vanishing-bell',
     night: 1,
     title: 'The Vanishing Bell',
-    story: 'The village sleeps soundly. Too soundly. Time to give them something to talk about.',
+    story: 'Nobody has rung the church bell since the old ringer died. Nobody noticed, either. Make them notice.',
+    beat: 'In the church the bell rope still sways. Somewhere in the dark, a ghost remembers the weight of it.',
+    wispWin: 'That rope... my hands knew it once.',
     goal: 'Make 4 villagers know the church bell has vanished.',
     focus: EVENT_IDS.missing_bell,
     seed: 6,
@@ -90,7 +96,9 @@ export const MISSIONS: Mission[] = [
     id: 'double-fright',
     night: 2,
     title: 'Double Fright',
-    story: 'One scare is a story. Two scares at once is a nightmare.',
+    story: 'One scare is a story. Two scares at once is a nightmare. Wisp hums an old hymn while you plan.',
+    beat: 'Two villagers lie awake. One of them hums a tune and cannot say where she learned it.',
+    wispWin: 'Ha! They hummed my song.',
     goal: 'Badly frighten 2 villagers at the same time.',
     focus: EVENT_IDS.missing_bell,
     seed: 11,
@@ -113,7 +121,9 @@ export const MISSIONS: Mission[] = [
     id: 'chinese-whispers',
     night: 3,
     title: 'Chinese Whispers',
-    story: 'A rumour is only truly haunted when nobody remembers where it started.',
+    story: 'A rumour is only truly haunted when nobody remembers where it started. Wisp knows how that feels.',
+    beat: 'By the fourth retelling the bell had never rung, or had rung forever. Names get lost the same way.',
+    wispWin: 'Four retellings and nobody knows who started it. Sound familiar?',
     goal: 'Get a villager to hear the bell rumour fourth-hand.',
     focus: EVENT_IDS.missing_bell,
     seed: 23,
@@ -135,7 +145,9 @@ export const MISSIONS: Mission[] = [
     id: 'strangers-secret',
     night: 4,
     title: 'The Stranger\u2019s Secret',
-    story: 'A hooded figure wanders into the square. Everyone must hear about it.',
+    story: 'A hooded figure wanders into the square. Everyone must hear about it. Wisp has gone strangely quiet.',
+    beat: 'The stranger left no footprints. Odalys swears he walked like the old bell-ringer. Nobody asks how she knows.',
+    wispWin: 'A stranger everyone talks about. Funny how that works.',
     goal: 'Make all 6 villagers know about the hooded stranger.',
     focus: EVENT_IDS.stranger_arrives,
     seed: 31,
@@ -157,7 +169,9 @@ export const MISSIONS: Mission[] = [
     id: 'total-haunting',
     night: 5,
     title: 'The Total Haunting',
-    story: 'The final night. Leave nobody in the village untouched.',
+    story: 'The final night. Wisp asks one favour: make the whole village talk. Both secrets. Everyone.',
+    beat: 'Every window is lit. Every mouth is busy. In the church tower, something stirs.',
+    wispWin: 'You... are terrifyingly good at this.',
     goal: 'Make all 6 villagers know about the bell AND the stranger.',
     focus: EVENT_IDS.missing_bell,
     seed: 47,

@@ -5,7 +5,7 @@ import { CharacterPanel } from './components/CharacterPanel';
 import { GossipFeed } from './components/GossipFeed';
 import { Controls } from './components/Controls';
 import { TitleScreen } from './components/TitleScreen';
-import { Briefing, ResultCard } from './components/Overlays';
+import { Briefing, ResultCard, Epilogue } from './components/Overlays';
 import { ObjectiveHud } from './components/ObjectiveHud';
 import { HauntBar } from './components/HauntBar';
 import { GhostGuide } from './components/GhostGuide';
@@ -72,11 +72,12 @@ export default function App() {
             result={g.result}
             isLast={g.missionIndex === g.missions.length - 1}
             onNext={g.nextNight}
+            onEpilogue={g.openEpilogue}
             onRetry={g.retry}
             onSandbox={g.openSandbox}
-            onTitle={g.backToTitle}
           />
         )}
+        {g.mode === 'epilogue' && <Epilogue onClose={g.backToTitle} />}
       </div>
 
       {/* Gossip feed */}

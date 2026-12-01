@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61dafb)
 ![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-2b2246)
-![Tests](https://img.shields.io/badge/tests-78%20passing-7ec87e)
+![Tests](https://img.shields.io/badge/tests-83%20passing-7ec87e)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ## 👻 [**Enter the village → the-underground-web-smoky.vercel.app**](https://the-underground-web-smoky.vercel.app)
@@ -38,6 +38,10 @@ strike, because the villagers are never in the same place twice.
 <p align="center">
   <img src="docs/assets/screenshot-play.jpg" alt="Night one: the bell rumour spreading between villagers" width="100%">
 </p>
+
+Each villager has a look and a voice of their own: Mara the innkeeper with her lantern, Father Edwin,
+suspicious Tobias, quiet Wren with her shovel, dramatic Odalys and Alder the night watchman. They turn
+grey and flicker when frightened, and every night ends with a line of story. Wisp is hiding something.
 
 ## How to play
 
@@ -121,7 +125,7 @@ Requires Node.js 20 or newer.
 ```bash
 npm install
 npm run dev        # builds the engine, then starts the game at http://localhost:5173
-npm test           # engine + MCP server + game tests (78)
+npm test           # engine + MCP server + game tests (83)
 npm run build      # builds everything (this is also the deploy build)
 ```
 

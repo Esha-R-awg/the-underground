@@ -4,8 +4,9 @@ import { useSimulation, DEFAULT_SEED } from '../engine/useSimulation';
 import { MISSIONS, starsFor } from './missions';
 import type { Mission, Progress } from './missions';
 import * as sfx from './audio';
+import { WISP_MUSINGS, EPILOGUE } from './story';
 
-export type Mode = 'title' | 'briefing' | 'playing' | 'result' | 'sandbox';
+export type Mode = 'title' | 'briefing' | 'playing' | 'result' | 'epilogue' | 'sandbox';
 
 export interface GameResult {
   won: boolean;
@@ -35,6 +36,7 @@ const IDLE_JOKES = [
   'Psst. The living are very patient. I am not.',
   'I would knock something over, but I have no hands.',
   'Is it me, or is it getting spooky in here?',
+  ...WISP_MUSINGS,
 ];
 
 const STORE_KEY = 'underground.stars';
@@ -100,7 +102,7 @@ export function useGame() {
     setResult({ won, stars, ticksUsed: w.tick, eventsUsed: eventsUsedRef.current });
     if (won) {
       sfx.chime();
-      say('You... are terrifyingly good at this.');
+      say(m.wispWin);
       setBestStars((prev) => {
         const next = { ...prev, [m.id]: Math.max(prev[m.id] ?? 0, stars) };
         saveStars(next);
@@ -173,6 +175,13 @@ export function useGame() {
     }
     triggerEvent(kind, EVENT_LOCATION[kind]);
   }, [say, triggerEvent]);
+
+  const openEpilogue = useCallback(() => {
+    sfx.toll();
+    setPaused(true);
+    goMode('epilogue');
+    say(EPILOGUE.wisp);
+  }, [goMode, setPaused, say]);
 
   const retry = useCallback(() => {
     sfx.click();
@@ -249,6 +258,7 @@ export function useGame() {
     haunt,
     retry,
     nextNight,
+    openEpilogue,
     selectNight,
     openSandbox,
     backToTitle,

@@ -230,6 +230,8 @@ export function VillageCanvas({ world, selectedId, onSelectCharacter }: Props) {
         trails.current,
         selectedRef.current,
         hoveredRef.current,
+        performance.now(),
+        reduced,
       );
       drawEffects(ctx, view, effects.current, positions.current, reduced);
       ctx.drawImage(L.vignette, 0, 0, size.w, size.h);
